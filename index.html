@@ -50,18 +50,9 @@
 
   /* Hero */
   .hero { text-align: center; margin-bottom: 30px; }
-  .logo {
-    width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 24px;
-    display: grid; place-items: center; font-size: 30px; color: #fff;
-    background: linear-gradient(135deg, var(--a) 0%, var(--b) 100%);
-    box-shadow: var(--shadow);
-  }
   .hero h1 { margin: 0; font-size: 32px; letter-spacing: 2px; font-weight: 700; }
   .hero p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
-  .hero .promise {
-    display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 6px 16px;
-    border-radius: 999px; background: var(--card); color: var(--b-deep); font-size: 14px; box-shadow: var(--shadow);
-  }
+  .hero p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 
   .banner { margin: 0 0 20px; padding: 14px 20px; border-radius: var(--r-md); font-size: 15px; }
   .banner.err { background: var(--err-soft); color: var(--err); }
@@ -81,8 +72,7 @@
   .step-head p { margin: 0; color: var(--muted); font-size: 14px; }
 
   /* Folder pickers */
-  .pickers { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; }
-  .vs { display: grid; place-items: center; color: var(--muted); font-size: 24px; }
+  .pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
   .fcard {
     border-radius: var(--r-lg); padding: 22px 20px; text-align: center;
     border: 2px dashed var(--line); background: #fdfbf9; transition: all .2s;
@@ -122,7 +112,8 @@
   button.ghost { background: transparent; color: var(--muted); }
 
   /* Step 2 */
-  .mode { display: flex; justify-content: center; gap: 6px; margin: 0 auto 18px; padding: 5px; background: var(--bg); border-radius: 999px; width: fit-content; }
+  .mode-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 18px; font-size: 14px; color: var(--muted); }
+  .mode { display: flex; justify-content: center; gap: 6px; margin: 0; padding: 5px; background: var(--bg); border-radius: 999px; width: fit-content; }
   .mode-label { align-self: center; font-weight: 600; font-size: 15px; padding-right: 4px; }
   .seg { cursor: pointer; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
@@ -137,7 +128,6 @@
   details.adv { margin-top: 8px; text-align: center; }
   details.adv summary { cursor: pointer; color: var(--muted); font-size: 13px; list-style: none; }
   details.adv summary::-webkit-details-marker { display: none; }
-  details.adv summary::before { content: "⚙︎ "; }
   .adv-box { display: inline-flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 14px 18px; border-radius: var(--r-md); background: var(--bg); text-align: left; }
   .adv-box label { font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
   input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--ink); cursor: pointer; }
@@ -190,11 +180,6 @@
   .drow span:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
 
   /* Tips */
-  .tips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-  .tip { display: flex; align-items: center; gap: 8px; background: rgba(250, 247, 243, .7); border-radius: 999px; padding: 8px 18px; }
-  .tip .ic { font-size: 18px; }
-  .tip b { font-size: 14px; font-weight: 600; color: var(--muted); }
-  .tip span { font-size: 13px; color: var(--muted); }
   .fineprint { margin-top: 18px; text-align: center; font-size: 12px; color: #aaa198; }
 
   /* Modal */
@@ -225,7 +210,6 @@
 
   @media (max-width: 760px) {
     .pickers { grid-template-columns: 1fr; }
-    .vs { transform: rotate(90deg); }
     .cols { grid-template-columns: 1fr; }
     .step { padding: 22px 18px; }
   }
@@ -234,13 +218,12 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="logo">⇄</div>
     <h1>資料夾小幫手</h1>
-    <div class="promise">🛡 只新增 · 不刪除 · 不覆蓋</div>
+    <p>只會新增缺少的檔案，不刪除、不覆蓋。檔案只在這台電腦上處理，不會上傳。</p>
   </header>
 
   <div id="unsupported" class="banner err" hidden>
-    ⚠︎ 請用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開啟
+    請用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開啟
   </div>
 
   <section class="step">
@@ -253,14 +236,13 @@
         <div class="tag">A</div>
         <div class="name empty" id="nameA">—</div>
         <div class="meta" id="metaA"></div>
-        <button id="pickA" class="pick">📁 選擇</button>
+        <button id="pickA" class="pick">選擇資料夾</button>
       </div>
-      <div class="vs">⇄</div>
       <div class="fcard B" id="cardB">
         <div class="tag">B</div>
         <div class="name empty" id="nameB">—</div>
         <div class="meta" id="metaB"></div>
-        <button id="pickB" class="pick">📁 選擇</button>
+        <button id="pickB" class="pick">選擇資料夾</button>
       </div>
     </div>
   </section>
@@ -270,12 +252,13 @@
       <span class="num">2</span>
       <div><h2>比對</h2></div>
     </div>
+    <div class="mode-row"><span>比對方式</span>
     <div class="mode">
-      <label class="seg" title="同一個子資料夾裡、同檔名，才算一樣（建議）"><input type="radio" name="mode" value="path" checked><span>📂 資料夾＋檔名</span></label>
-      <label class="seg" title="不管在哪個子資料夾，同檔名就算一樣"><input type="radio" name="mode" value="name"><span>🏷 只看檔名</span></label>
-    </div>
+      <label class="seg" title="同一個子資料夾裡、同檔名，才算一樣（建議）"><input type="radio" name="mode" value="path" checked><span>資料夾＋檔名</span></label>
+      <label class="seg" title="不管在哪個子資料夾，同檔名就算一樣"><input type="radio" name="mode" value="name"><span>只看檔名</span></label>
+    </div></div>
     <div class="compare-row">
-      <button id="compareBtn" class="primary" disabled>🔍 比對</button>
+      <button id="compareBtn" class="primary" disabled>開始比對</button>
       <div id="status"></div>
     </div>
     <details class="adv">
@@ -294,57 +277,51 @@
     </div>
 
     <div class="summary">
-      <div class="pill A" title="A 的檔案數">A <b id="stA">0</b> <small id="stAs"></small></div>
-      <div class="pill B" title="B 的檔案數">B <b id="stB">0</b> <small id="stBs"></small></div>
-      <div class="pill" title="兩邊都有">✓ <b id="stBoth">0</b></div>
-      <div class="pill" title="同名但大小不同">≠ <b id="stDiff">0</b></div>
+      <div class="pill A">A <b id="stA">0</b> <small id="stAs"></small></div>
+      <div class="pill B">B <b id="stB">0</b> <small id="stBs"></small></div>
+      <div class="pill">兩邊都有 <b id="stBoth">0</b></div>
+      <div class="pill">大小不同 <b id="stDiff">0</b></div>
     </div>
 
     <div class="cols">
       <div class="panel A" data-id="missingInA">
         <div class="phead">
-          <span class="badge B">B</span><span class="arrow">➜</span><span class="badge A">A</span>
+          <span class="badge B">B</span><span class="arrow">→</span><span class="badge A">A</span>
           <h3>A 缺少</h3>
         </div>
         <div class="toolbar">
           <label><input type="checkbox" class="selAll"> 全選</label>
-          <input type="search" class="filter" placeholder="🔎 搜尋">
+          <input type="search" class="filter" placeholder="搜尋檔名">
         </div>
         <div class="list"></div>
         <div class="foot">
           <span class="sel"></span>
-          <button class="toA go">B ➜ A 複製</button>
+          <button class="toA go">複製到 A</button>
         </div>
       </div>
       <div class="panel B" data-id="missingInB">
         <div class="phead">
-          <span class="badge A">A</span><span class="arrow">➜</span><span class="badge B">B</span>
+          <span class="badge A">A</span><span class="arrow">→</span><span class="badge B">B</span>
           <h3>B 缺少</h3>
         </div>
         <div class="toolbar">
           <label><input type="checkbox" class="selAll"> 全選</label>
-          <input type="search" class="filter" placeholder="🔎 搜尋">
+          <input type="search" class="filter" placeholder="搜尋檔名">
         </div>
         <div class="list"></div>
         <div class="foot">
           <span class="sel"></span>
-          <button class="toB go">A ➜ B 複製</button>
+          <button class="toB go">複製到 B</button>
         </div>
       </div>
     </div>
 
     <details class="diff" id="diffBox">
-      <summary>≠ 同名不同大小 <small id="diffCount"></small></summary>
+      <summary>同名但大小不同 <small id="diffCount"></small></summary>
       <div class="list" id="diffList"></div>
     </details>
   </section>
 
-  <section class="tips">
-    <div class="tip"><span class="ic">🛡</span><b>不刪・不蓋</b></div>
-    <div class="tip"><span class="ic">➡️</span><b>單向複製</b></div>
-    <div class="tip"><span class="ic">🔓</span><b>按「允許」</b></div>
-    <div class="tip"><span class="ic">💻</span><b>不上傳</b></div>
-  </section>
 </div>
 
 <div id="modal" class="backdrop" hidden>
@@ -369,7 +346,6 @@ const expanded = { missingInA: 0, missingInB: 0 }; // extra rows shown beyond RE
 const RENDER_LIMIT = 500;
 let busy = false;
 let cancelRequested = false;
-let currentAbort = null;
 let wakeLock = null;
 
 // Prevent the computer from sleeping during a long copy (Screen Wake Lock API).
@@ -466,9 +442,9 @@ async function pick(side) {
     $('results').hidden = true;
     $('name' + side).textContent = handle.name;
     $('name' + side).classList.remove('empty');
-    $('meta' + side).textContent = '✓';
+    $('meta' + side).textContent = '已選擇';
     $('card' + side).classList.add('picked');
-    $('pick' + side).textContent = '🔄 更換';
+    $('pick' + side).textContent = '更換';
     setStatus('');
     refreshButtons();
   } catch (e) {
@@ -552,15 +528,15 @@ async function compare() {
   try {
     // Guard against picking the same folder twice or one folder inside the other.
     if (await roots.A.isSameEntry(roots.B)) {
-      setStatus('⚠︎ A、B 是同一個資料夾', true);
+      setStatus('A 和 B 是同一個資料夾', true);
       return;
     }
     if (await roots.A.resolve(roots.B)) {
-      setStatus('⚠︎ B 在 A 裡面，請選兩個獨立的資料夾', true);
+      setStatus('B 在 A 裡面，請選兩個獨立的資料夾', true);
       return;
     }
     if (await roots.B.resolve(roots.A)) {
-      setStatus('⚠︎ A 在 B 裡面，請選兩個獨立的資料夾', true);
+      setStatus('A 在 B 裡面，請選兩個獨立的資料夾', true);
       return;
     }
 
@@ -600,9 +576,9 @@ async function compare() {
     const scanErrors = [...scans.A.errors.map((e) => ({ ...e, side: 'A' })), ...scans.B.errors.map((e) => ({ ...e, side: 'B' }))];
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
     if (scanErrors.length) {
-      setStatus(`⚠︎ ${scanErrors.length} 個讀不到（例：${scanErrors[0].side}/${scanErrors[0].path}：${scanErrors[0].reason}）`, true);
+      setStatus(`有 ${scanErrors.length} 個檔案讀不到（例：${scanErrors[0].side}/${scanErrors[0].path}：${scanErrors[0].reason}）`, true);
     } else {
-      setStatus(`✓ 完成（${secs} 秒）↓`);
+      setStatus(`比對完成（${secs} 秒）`);
     }
     renderAll();
   } catch (e) {
@@ -640,9 +616,9 @@ function renderPanel(id) {
   const frag = document.createDocumentFragment();
 
   if (!result[id].length) {
-    frag.append(el('div', { class: 'empty-note' }, el('span', { class: 'big', text: '✨' }), '不缺'));
+    frag.append(el('div', { class: 'empty-note', text: '沒有缺少的檔案' }));
   } else if (!items.length) {
-    frag.append(el('div', { class: 'empty-note', text: '🔎 無結果' }));
+    frag.append(el('div', { class: 'empty-note', text: '沒有符合的檔案' }));
   } else {
     const limit = Math.min(items.length, RENDER_LIMIT + expanded[id]);
     for (let i = 0; i < limit; i++) {
@@ -661,7 +637,7 @@ function renderPanel(id) {
     if (limit < items.length) {
       frag.append(el('button', {
         class: 'more',
-        text: `⌄ 再顯示 ${fmtNum(Math.min(1000, items.length - limit))} 項（剩 ${fmtNum(items.length - limit)}）`,
+        text: `再顯示 ${fmtNum(Math.min(1000, items.length - limit))} 項（還有 ${fmtNum(items.length - limit)} 項）`,
         onclick: () => { expanded[id] += 1000; renderPanel(id); },
       }));
     }
@@ -674,7 +650,7 @@ function updatePanelFooter(id) {
   const panel = document.querySelector(`.panel[data-id="${id}"]`);
   const sel = result[id].filter((i) => selection[id].has(i.key));
   const bytes = sel.reduce((s, i) => s + i.size, 0);
-  panel.querySelector('.sel').textContent = `☑ ${fmtNum(sel.length)} / ${fmtNum(result[id].length)} · ${fmtSize(bytes)}`;
+  panel.querySelector('.sel').textContent = `已選 ${fmtNum(sel.length)} / ${fmtNum(result[id].length)} · ${fmtSize(bytes)}`;
   const vis = visibleItems(id);
   const selAll = panel.querySelector('.selAll');
   const nSel = vis.filter((i) => selection[id].has(i.key)).length;
@@ -705,7 +681,7 @@ function refreshButtons() {
   $('pickA').disabled = busy || !supported;
   $('pickB').disabled = busy || !supported;
   $('compareBtn').disabled = busy || !roots.A || !roots.B;
-  $('compareBtn').textContent = result ? '🔄 再比對' : '🔍 比對';
+  $('compareBtn').textContent = result ? '重新比對' : '開始比對';
   $('optIgnore').disabled = busy;
   $('optCase').disabled = busy;
   document.querySelectorAll('input[name=mode]').forEach((r) => (r.disabled = busy));
@@ -738,51 +714,65 @@ async function entryExists(dir, name) {
   }
 }
 
-// Streams one file into `dir/name`. Leaves nothing behind on failure.
+const SLICE = 16 * 1024 * 1024;           // bytes handed to the browser per write
+const SMALL_FILE = 64 * 1024 * 1024;      // files below this are copied in parallel
+const PARALLEL = 4;                        // parallel workers for small files
+
+// Writes one file into `dir/name` by handing Blob slices to the browser
+// (no bytes pass through JS). Leaves nothing behind on failure or cancel.
 async function copyOneFile(srcHandle, dir, name, onBytes) {
   const file = await srcHandle.getFile();
   const dst = await dir.getFileHandle(name, { create: true });
+  let writable = null;
   try {
-    const writable = await dst.createWritable();
-    currentAbort = new AbortController();
-    const counter = new TransformStream({
-      transform(chunk, ctrl) { onBytes(chunk.byteLength); ctrl.enqueue(chunk); },
-    });
-    await file.stream().pipeThrough(counter).pipeTo(writable, { signal: currentAbort.signal });
+    writable = await dst.createWritable();
+    for (let off = 0; off < file.size; off += SLICE) {
+      if (cancelRequested) throw new DOMException('Cancelled', 'AbortError');
+      const part = file.slice(off, off + SLICE);
+      await writable.write(part);
+      onBytes(part.size);
+    }
+    if (cancelRequested) throw new DOMException('Cancelled', 'AbortError');
+    await writable.close(); // the browser's safety checks run here
+    writable = null;
   } catch (e) {
+    if (writable) { try { await writable.abort(); } catch (_) { /* ignore */ } }
     // Remove the placeholder file created above so no empty/partial file remains.
     try { await dir.removeEntry(name); } catch (_) { /* ignore */ }
     throw e;
-  } finally {
-    currentAbort = null;
   }
 }
 
 async function copyItems(items, srcRoot, dstRoot, onProgress) {
   const report = { ok: [], skipped: [], failed: [] };
-  const dirCache = new Map([['', dstRoot]]);
+  const dirCache = new Map([['', Promise.resolve(dstRoot)]]);
   const totalBytes = items.reduce((s, i) => s + i.size, 0);
-  let doneBytes = 0;
+  let doneBytes = 0, doneCount = 0, lastPath = '';
+  const progress = () => onProgress({ idx: doneCount, total: items.length, doneBytes, totalBytes, path: lastPath });
 
-  async function getDir(parts) {
-    let dir = dstRoot, path = '';
+  // Cached as promises so parallel workers never create the same folder twice.
+  function getDir(parts) {
+    let path = '';
+    let promise = dirCache.get('');
     for (const p of parts) {
       path = path ? path + '/' + p : p;
-      let next = dirCache.get(path);
+      const key = path;
+      let next = dirCache.get(key);
       if (!next) {
-        next = await dir.getDirectoryHandle(p, { create: true });
-        dirCache.set(path, next);
+        next = promise.then((d) => d.getDirectoryHandle(p, { create: true }));
+        next.catch(() => dirCache.delete(key)); // allow a retry after a failure
+        dirCache.set(key, next);
       }
-      dir = next;
+      promise = next;
     }
-    return dir;
+    return promise;
   }
 
-  for (let idx = 0; idx < items.length; idx++) {
-    const item = items[idx];
-    if (cancelRequested) { report.skipped.push({ path: item.path, reason: '已取消' }); continue; }
-    const base = doneBytes;
-    onProgress({ idx, total: items.length, doneBytes, totalBytes, path: item.path });
+  async function copyItem(item) {
+    if (cancelRequested) { report.skipped.push({ path: item.path, reason: '已取消' }); return; }
+    lastPath = item.path;
+    progress();
+    let written = 0;
     try {
       const parts = item.path.split('/');
       if (item.kind === 'dir') {
@@ -794,11 +784,7 @@ async function copyItems(items, srcRoot, dstRoot, onProgress) {
         if (await entryExists(dir, name)) {
           report.skipped.push({ path: item.path, reason: '目的地已有同名項目，未覆蓋' });
         } else {
-          let written = 0;
-          await copyOneFile(item.handle, dir, name, (n) => {
-            written += n;
-            onProgress({ idx, total: items.length, doneBytes: base + written, totalBytes, path: item.path });
-          });
+          await copyOneFile(item.handle, dir, name, (n) => { written += n; doneBytes += n; progress(); });
           report.ok.push(item);
         }
       }
@@ -806,9 +792,21 @@ async function copyItems(items, srcRoot, dstRoot, onProgress) {
       if (cancelRequested && e.name === 'AbortError') report.skipped.push({ path: item.path, reason: '已取消' });
       else report.failed.push({ path: item.path, reason: explainError(e) });
     }
-    doneBytes = base + item.size;
+    doneBytes += item.size - written; // account for skipped / failed bytes
+    doneCount++;
+    progress();
   }
-  onProgress({ idx: items.length, total: items.length, doneBytes: totalBytes, totalBytes, path: '' });
+
+  // Small files in parallel (hides per-file overhead), big files one at a time.
+  const small = items.filter((i) => i.size < SMALL_FILE);
+  const big = items.filter((i) => i.size >= SMALL_FILE);
+  let next = 0;
+  const worker = async () => { while (next < small.length) await copyItem(small[next++]); };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, small.length) }, worker));
+  for (const item of big) await copyItem(item);
+
+  lastPath = '';
+  progress();
   return report;
 }
 
@@ -822,16 +820,16 @@ function startCopy(id) {
   // FAT32 cannot store files of 4 GiB or larger.
   const huge = items.filter((i) => i.size >= 4 * 1024 ** 3);
 
-  openModal(`${from} ➜ ${to}`, [
+  openModal(`從 ${from} 複製到 ${to}`, [
     el('div', { class: 'flow' },
       el('span', { class: 'chip ' + from, text: `${from}：${roots[from].name}` }), '→',
       el('span', { class: 'chip ' + to, text: `${to}：${roots[to].name}` })),
     el('p', { class: 'big-num', text: `${fmtNum(items.length)} 個 · ${fmtSize(bytes)}` }),
-    el('p', { class: 'cur', text: '🔓 瀏覽器詢問時按「允許」' }),
-    ...(huge.length ? [el('p', { class: 'warn-note', text: `⚠︎ ${fmtNum(huge.length)} 個檔案 > 4 GB：FAT32 隨身碟存不下` })] : []),
+    el('p', { class: 'cur', text: '瀏覽器詢問權限時，請選「允許」。' }),
+    ...(huge.length ? [el('p', { class: 'warn-note', text: `有 ${fmtNum(huge.length)} 個檔案超過 4 GB，如果 ${to} 是 FAT32 格式會無法複製。` })] : []),
   ], [
     el('button', { text: '取消', onclick: closeModal }),
-    el('button', { class: to === 'A' ? 'toA' : 'toB', text: '▶ 開始', onclick: () => runCopy(items, from, to) }),
+    el('button', { class: to === 'A' ? 'toA' : 'toB', text: '開始複製', onclick: () => runCopy(items, from, to) }),
   ]);
 }
 
@@ -844,7 +842,7 @@ async function runCopy(items, from, to) {
     granted = false;
   }
   if (!granted) {
-    openModal('🔒 沒有權限', [el('p', { text: `請再試一次，並按「允許」` })],
+    openModal('沒有取得權限', [el('p', { text: '請再試一次，並在瀏覽器詢問時選「允許」。' })],
       [el('button', { text: '關閉', onclick: closeModal })]);
     return;
   }
@@ -857,11 +855,11 @@ async function runCopy(items, from, to) {
   const pct = el('div', { class: 'cur' });
   const cur = el('div', { class: 'cur' });
   const cancelBtn = el('button', {
-    class: 'danger', text: '■ 停止',
-    onclick: () => { cancelRequested = true; cancelBtn.disabled = true; cancelBtn.textContent = '停止中…'; if (currentAbort) currentAbort.abort(); },
+    class: 'danger', text: '停止',
+    onclick: () => { cancelRequested = true; cancelBtn.disabled = true; cancelBtn.textContent = '停止中…'; },
   });
-  openModal(`${from} ➜ ${to} 複製中…`, [el('div', { class: 'bar' }, bar), pct, cur,
-    el('p', { class: 'cur', text: '🔌 別拔 USB · 別關分頁' })], [cancelBtn]);
+  openModal(`正在從 ${from} 複製到 ${to}`, [el('div', { class: 'bar' }, bar), pct, cur,
+    el('p', { class: 'cur', text: '複製中請不要拔除 USB，也不要關閉這個分頁。' })], [cancelBtn]);
 
   const t0 = performance.now();
   let raf = 0, latest = null;
@@ -873,7 +871,7 @@ async function runCopy(items, from, to) {
     const secs = (performance.now() - t0) / 1000;
     const speed = secs > 0.5 ? ` · ${fmtSize(p.doneBytes / secs)}/秒` : '';
     pct.textContent = `${Math.floor(ratio * 100)}% · ${fmtNum(Math.min(p.idx + 1, p.total))} / ${fmtNum(p.total)} · ${fmtSize(p.doneBytes)} / ${fmtSize(p.totalBytes)}${speed}`;
-    cur.textContent = p.path ? '📄 ' + p.path : '';
+    cur.textContent = p.path || '';
   };
   const onProgress = (p) => { latest = p; if (!raf) raf = requestAnimationFrame(paint); };
 
@@ -891,9 +889,9 @@ async function runCopy(items, from, to) {
 function showReport(report, from, to) {
   const body = [
     el('div', { class: 'rep' },
-      el('div', { class: 'ok' }, el('b', { text: fmtNum(report.ok.length) }), '✓ 成功'),
-      el('div', { class: 'sk' }, el('b', { text: fmtNum(report.skipped.length) }), '↷ 略過'),
-      el('div', { class: 'fl' }, el('b', { text: fmtNum(report.failed.length) }), '✕ 失敗')),
+      el('div', { class: 'ok' }, el('b', { text: fmtNum(report.ok.length) }), '成功'),
+      el('div', { class: 'sk' }, el('b', { text: fmtNum(report.skipped.length) }), '略過'),
+      el('div', { class: 'fl' }, el('b', { text: fmtNum(report.failed.length) }), '失敗')),
   ];
   const addList = (title, rows) => {
     if (!rows.length) return;
@@ -902,10 +900,10 @@ function showReport(report, from, to) {
     for (const r of rows.slice(0, 1000)) box.append(el('div', {}, r.path, el('span', { class: 'why', text: ' — ' + r.reason })));
     body.push(box);
   };
-  addList('✕ 失敗', report.failed);
-  addList('↷ 略過', report.skipped);
-  openModal(`✓ ${from} ➜ ${to} 完成`, body, [
-    el('button', { class: 'primary', text: '好', onclick: () => { closeModal(); compare(); } }),
+  addList('失敗的檔案', report.failed);
+  addList('略過的檔案', report.skipped);
+  openModal(`${from} → ${to} 複製完成`, body, [
+    el('button', { class: 'primary', text: '完成', onclick: () => { closeModal(); compare(); } }),
   ]);
 }
 
@@ -950,7 +948,7 @@ if (!('showDirectoryPicker' in window)) {
 } else if (window.self !== window.top) {
   const b = $('unsupported');
   b.className = 'banner warn';
-  b.textContent = '⚠︎ 請直接開啟網址（不要嵌在其他頁面）';
+  b.textContent = '請直接開啟網址，不要嵌在其他頁面裡。';
   b.hidden = false;
 }
 refreshButtons();
