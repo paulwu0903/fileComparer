@@ -326,7 +326,7 @@
 
 </div>
 
-<div class="version">版本 2026-12-17.3</div>
+<div class="version">版本 2026-12-17.4</div>
 
 <div id="modal" class="backdrop" hidden>
   <div class="modal">
@@ -719,8 +719,10 @@ async function entryExists(dir, name) {
 }
 
 const SLICE = 16 * 1024 * 1024;           // bytes handed to the browser per write
-const SMALL_FILE = 64 * 1024 * 1024;      // files below this are copied in parallel
-const PARALLEL = 4;                        // parallel workers for small files
+const TINY_FILE = 1024 * 1024;            // < 1 MB: time is dominated by per-file browser checks
+const SMALL_FILE = 64 * 1024 * 1024;      // < 64 MB: photos
+const TINY_PARALLEL = 16;                  // overlap the browser's per-file waits
+const SMALL_PARALLEL = 4;
 
 // Writes one file into `dir/name` by handing Blob slices to the browser
 // (no bytes pass through JS). Leaves nothing behind on failure or cancel.
@@ -801,13 +803,16 @@ async function copyItems(items, srcRoot, dstRoot, onProgress) {
     progress();
   }
 
-  // Small files in parallel (hides per-file overhead), big files one at a time.
-  const small = items.filter((i) => i.size < SMALL_FILE);
-  const big = items.filter((i) => i.size >= SMALL_FILE);
-  let next = 0;
-  const worker = async () => { while (next < small.length) await copyItem(small[next++]); };
-  await Promise.all(Array.from({ length: Math.min(PARALLEL, small.length) }, worker));
-  for (const item of big) await copyItem(item);
+  // Run a list through `n` parallel workers.
+  async function pool(list, n) {
+    let next = 0;
+    const worker = async () => { while (next < list.length) await copyItem(list[next++]); };
+    await Promise.all(Array.from({ length: Math.min(n, list.length) }, worker));
+  }
+  // Tiny files: many in parallel. Photos: a few in parallel. Videos: one at a time.
+  await pool(items.filter((i) => i.size < TINY_FILE), TINY_PARALLEL);
+  await pool(items.filter((i) => i.size >= TINY_FILE && i.size < SMALL_FILE), SMALL_PARALLEL);
+  await pool(items.filter((i) => i.size >= SMALL_FILE), 1);
 
   lastPath = '';
   progress();
@@ -873,7 +878,7 @@ async function runCopy(items, from, to) {
     const ratio = p.totalBytes ? p.doneBytes / p.totalBytes : (p.total ? p.idx / p.total : 1);
     bar.style.width = (ratio * 100).toFixed(1) + '%';
     const secs = (performance.now() - t0) / 1000;
-    const speed = secs > 0.5 ? ` · ${fmtSize(p.doneBytes / secs)}/秒` : '';
+    const speed = secs > 0.5 ? ` · ${fmtSize(p.doneBytes / secs)}/秒 · ${fmtNum(Math.round(p.idx / secs))} 個/秒` : '';
     pct.textContent = `${Math.floor(ratio * 100)}% · ${fmtNum(Math.min(p.idx + 1, p.total))} / ${fmtNum(p.total)} · ${fmtSize(p.doneBytes)} / ${fmtSize(p.totalBytes)}${speed}`;
     cur.textContent = p.path || '';
   };
