@@ -1,0 +1,5 @@
+# Local test data and browser test artifacts
+實測資料夾/
+.playwright-mcp/
+.DS_Store
+.vercel

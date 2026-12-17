@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料夾小幫手</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%238b9daa'/%3E%3Cpath d='M18 26h24l-6-6M46 38H22l6 6' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    /* Morandi palette */
+    --bg: #ece7e1;
+    --bg2: #e4ddd5;
+    --card: #faf7f3;
+    --ink: #4d4843;
+    --muted: #958d85;
+    --line: #e6dfd7;
+    --a: #8b9daa;        /* dusty blue */
+    --a-deep: #6f8392;
+    --a-soft: #e5eaed;
+    --b: #9aab94;        /* sage */
+    --b-deep: #7c8f76;
+    --b-soft: #e7ece4;
+    --rose: #c9a9a0;     /* dusty rose */
+    --rose-soft: #f3e8e4;
+    --sand: #cdb892;     /* muted ochre */
+    --sand-soft: #f4eddf;
+    --err: #a9736d;
+    --err-soft: #f4e4e1;
+    --ok: #7c8f76;
+    --ok-soft: #e7ece4;
+    --shadow: 0 10px 30px rgba(110, 96, 82, .10), 0 2px 6px rgba(110, 96, 82, .06);
+    --r-xl: 28px;
+    --r-lg: 22px;
+    --r-md: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, #f3eee8 0%, transparent 60%),
+                radial-gradient(900px 500px at 110% 10%, #e9e2ea 0%, transparent 55%),
+                var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 44px 20px 72px; }
+
+  /* Hero */
+  .hero { text-align: center; margin-bottom: 30px; }
+  .logo {
+    width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 24px;
+    display: grid; place-items: center; font-size: 30px; color: #fff;
+    background: linear-gradient(135deg, var(--a) 0%, var(--b) 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero h1 { margin: 0; font-size: 32px; letter-spacing: 2px; font-weight: 700; }
+  .hero p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+  .hero .promise {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 6px 16px;
+    border-radius: 999px; background: var(--card); color: var(--b-deep); font-size: 14px; box-shadow: var(--shadow);
+  }
+
+  .banner { margin: 0 0 20px; padding: 14px 20px; border-radius: var(--r-md); font-size: 15px; }
+  .banner.err { background: var(--err-soft); color: var(--err); }
+  .banner.warn { background: var(--sand-soft); color: #8d7444; }
+
+  /* Steps */
+  .step {
+    background: var(--card); border-radius: var(--r-xl); padding: 26px 28px; margin-top: 20px;
+    box-shadow: var(--shadow);
+  }
+  .step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .num {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--bg2); color: var(--ink); font-weight: 700; font-size: 17px;
+  }
+  .step-head h2 { margin: 0; font-size: 20px; }
+  .step-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* Folder pickers */
+  .pickers { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; }
+  .vs { display: grid; place-items: center; color: var(--muted); font-size: 24px; }
+  .fcard {
+    border-radius: var(--r-lg); padding: 22px 20px; text-align: center;
+    border: 2px dashed var(--line); background: #fdfbf9; transition: all .2s;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .fcard.A.picked { border: 2px solid var(--a); background: var(--a-soft); }
+  .fcard.B.picked { border: 2px solid var(--b); background: var(--b-soft); }
+  .tag {
+    width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center;
+    font-weight: 700; font-size: 22px; color: #fff;
+  }
+  .fcard.A .tag { background: var(--a); }
+  .fcard.B .tag { background: var(--b); }
+  .fcard .name { font-weight: 700; font-size: 18px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fcard .name.empty { color: #b8b0a7; font-weight: 500; }
+  .fcard .meta { font-size: 13px; color: var(--muted); min-height: 20px; }
+
+  /* Buttons */
+  button {
+    font: inherit; border-radius: 999px; border: none; background: var(--bg2); color: var(--ink);
+    padding: 9px 20px; cursor: pointer; white-space: nowrap; font-weight: 600;
+    transition: transform .12s, background .2s, box-shadow .2s, opacity .2s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(.97); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .fcard.A button.pick { background: var(--a); color: #fff; margin-top: 6px; }
+  .fcard.B button.pick { background: var(--b); color: #fff; margin-top: 6px; }
+  .fcard.picked button.pick { background: #fff; color: var(--ink); }
+  button.primary {
+    background: var(--ink); color: #fff; padding: 14px 40px; font-size: 17px;
+    box-shadow: 0 8px 20px rgba(77, 72, 67, .22);
+  }
+  button.toA { background: var(--a-deep); color: #fff; padding: 11px 22px; }
+  button.toB { background: var(--b-deep); color: #fff; padding: 11px 22px; }
+  button.danger { background: var(--err-soft); color: var(--err); }
+  button.ghost { background: transparent; color: var(--muted); }
+
+  /* Step 2 */
+  .mode { display: flex; justify-content: center; gap: 6px; margin: 0 auto 18px; padding: 5px; background: var(--bg); border-radius: 999px; width: fit-content; }
+  .mode-label { align-self: center; font-weight: 600; font-size: 15px; padding-right: 4px; }
+  .seg { cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: block; padding: 8px 18px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: all .2s; }
+  .seg b { display: block; font-size: 15px; }
+  .seg small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .seg input:checked + span { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 2px 8px rgba(110,96,82,.12); }
+  .seg input:focus-visible + span { box-shadow: 0 0 0 3px var(--line); }
+  .compare-row { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #status { min-height: 24px; font-size: 14px; color: var(--muted); text-align: center; }
+  #status.err { color: var(--err); }
+  details.adv { margin-top: 8px; text-align: center; }
+  details.adv summary { cursor: pointer; color: var(--muted); font-size: 13px; list-style: none; }
+  details.adv summary::-webkit-details-marker { display: none; }
+  details.adv summary::before { content: "⚙︎ "; }
+  .adv-box { display: inline-flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 14px 18px; border-radius: var(--r-md); background: var(--bg); text-align: left; }
+  .adv-box label { font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--ink); cursor: pointer; }
+
+  /* Step 3 */
+  .summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .pill { display: flex; align-items: baseline; gap: 6px; padding: 8px 16px; border-radius: 999px; background: var(--bg); font-size: 14px; color: var(--muted); }
+  .pill b { color: var(--ink); font-size: 17px; }
+  .pill small { font-size: 12px; }
+  .pill.A { background: var(--a-soft); }
+  .pill.B { background: var(--b-soft); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel { border-radius: var(--r-lg); display: flex; flex-direction: column; min-height: 380px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+  .phead { display: flex; align-items: center; gap: 12px; padding: 18px 20px 14px; }
+  .panel.A .phead { background: var(--a-soft); }
+  .panel.B .phead { background: var(--b-soft); }
+  .badge { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; flex: none; }
+  .badge.A { background: var(--a); }
+  .badge.B { background: var(--b); }
+  .phead h3 { margin: 0 0 0 6px; font-size: 18px; }
+  .phead .arrow { color: var(--muted); font-size: 16px; }
+  .phead p { margin: 0; font-size: 13px; color: var(--muted); }
+  .toolbar { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .toolbar label { font-size: 13px; display: flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; color: var(--muted); }
+  .toolbar input[type=search] {
+    flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 8px 14px; border: none; border-radius: 999px;
+    background: var(--bg); color: var(--ink); outline: none;
+  }
+  .toolbar input[type=search]:focus { box-shadow: 0 0 0 2px var(--line); }
+  .list { flex: 1; overflow: auto; max-height: 400px; font-size: 14px; padding: 6px 8px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; cursor: pointer; }
+  .row:hover { background: var(--bg); }
+  .row .p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .p .dir { color: #b3aaa1; }
+  .row .sz { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .empty-note { padding: 56px 16px; text-align: center; color: var(--muted); font-size: 15px; }
+  .empty-note .big { display: block; font-size: 36px; margin-bottom: 6px; }
+  .more { display: block; margin: 10px auto; font-size: 13px; }
+  .panel .foot { padding: 14px 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; background: #fdfbf9; }
+  .panel .foot .sel { font-size: 13px; color: var(--muted); flex: 1; }
+
+  details.diff { margin-top: 18px; border-radius: var(--r-lg); background: var(--sand-soft); overflow: hidden; }
+  details.diff summary { padding: 14px 20px; cursor: pointer; font-weight: 600; color: #8d7444; }
+  details.diff summary small { font-weight: 400; }
+  details.diff .list { background: #fff; margin: 0 10px 10px; border-radius: var(--r-md); }
+  .drow { display: grid; grid-template-columns: 1fr 100px 100px; gap: 8px; padding: 6px 10px; border-radius: 10px; font-size: 13px; }
+  .drow.head { color: var(--muted); font-size: 12px; }
+  .drow .p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drow span:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Tips */
+  .tips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .tip { display: flex; align-items: center; gap: 8px; background: rgba(250, 247, 243, .7); border-radius: 999px; padding: 8px 18px; }
+  .tip .ic { font-size: 18px; }
+  .tip b { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .tip span { font-size: 13px; color: var(--muted); }
+  .fineprint { margin-top: 18px; text-align: center; font-size: 12px; color: #aaa198; }
+
+  /* Modal */
+  .backdrop { position: fixed; inset: 0; background: rgba(77, 72, 67, .35); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; z-index: 10; }
+  .modal { background: var(--card); border-radius: var(--r-xl); width: min(520px, 100%); max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(77, 72, 67, .3); }
+  .modal h3 { margin: 0; padding: 24px 26px 4px; font-size: 20px; }
+  .modal .body { padding: 6px 26px 14px; overflow: auto; font-size: 15px; }
+  .modal .body p { margin: 8px 0; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 26px 24px; }
+  .flow { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-weight: 700; color: var(--muted); }
+  .flow .chip { padding: 6px 14px; border-radius: 999px; color: #fff; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip.A { background: var(--a); } .chip.B { background: var(--b); }
+  .bar { height: 14px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin: 14px 0 10px; }
+  .bar > div { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--a), var(--b)); transition: width .15s; }
+  .warn-note { background: var(--sand-soft); color: #8d7444; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+  .big-num { font-size: 26px; font-weight: 700; text-align: center; margin: 14px 0 !important; }
+  .flow { justify-content: center; }
+  .cur { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rep { display: flex; gap: 10px; margin: 10px 0 14px; }
+  .rep div { flex: 1; border-radius: var(--r-md); padding: 12px; text-align: center; font-size: 14px; }
+  .rep b { display: block; font-size: 26px; }
+  .rep .ok { background: var(--ok-soft); color: var(--ok); }
+  .rep .sk { background: var(--sand-soft); color: #8d7444; }
+  .rep .fl { background: var(--err-soft); color: var(--err); }
+  .replist { font-size: 12px; background: #fff; border-radius: var(--r-md); max-height: 200px; overflow: auto; margin: 6px 0 10px; padding: 4px; }
+  .replist div { padding: 4px 10px; }
+  .replist .why { color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .pickers { grid-template-columns: 1fr; }
+    .vs { transform: rotate(90deg); }
+    .cols { grid-template-columns: 1fr; }
+    .step { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo">⇄</div>
+    <h1>資料夾小幫手</h1>
+    <div class="promise">🛡 只新增 · 不刪除 · 不覆蓋</div>
+  </header>
+
+  <div id="unsupported" class="banner err" hidden>
+    ⚠︎ 請用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開啟
+  </div>
+
+  <section class="step">
+    <div class="step-head">
+      <span class="num">1</span>
+      <div><h2>選資料夾</h2></div>
+    </div>
+    <div class="pickers">
+      <div class="fcard A" id="cardA">
+        <div class="tag">A</div>
+        <div class="name empty" id="nameA">—</div>
+        <div class="meta" id="metaA"></div>
+        <button id="pickA" class="pick">📁 選擇</button>
+      </div>
+      <div class="vs">⇄</div>
+      <div class="fcard B" id="cardB">
+        <div class="tag">B</div>
+        <div class="name empty" id="nameB">—</div>
+        <div class="meta" id="metaB"></div>
+        <button id="pickB" class="pick">📁 選擇</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head">
+      <span class="num">2</span>
+      <div><h2>比對</h2></div>
+    </div>
+    <div class="mode">
+      <label class="seg" title="同一個子資料夾裡、同檔名，才算一樣（建議）"><input type="radio" name="mode" value="path" checked><span>📂 資料夾＋檔名</span></label>
+      <label class="seg" title="不管在哪個子資料夾，同檔名就算一樣"><input type="radio" name="mode" value="name"><span>🏷 只看檔名</span></label>
+    </div>
+    <div class="compare-row">
+      <button id="compareBtn" class="primary" disabled>🔍 比對</button>
+      <div id="status"></div>
+    </div>
+    <details class="adv">
+      <summary>設定</summary>
+      <div class="adv-box">
+        <label><input type="checkbox" id="optIgnore" checked> 忽略系統檔</label>
+        <label><input type="checkbox" id="optCase" checked> 不分大小寫</label>
+      </div>
+    </details>
+  </section>
+
+  <section class="step" id="results" hidden>
+    <div class="step-head">
+      <span class="num">3</span>
+      <div><h2>補齊</h2></div>
+    </div>
+
+    <div class="summary">
+      <div class="pill A" title="A 的檔案數">A <b id="stA">0</b> <small id="stAs"></small></div>
+      <div class="pill B" title="B 的檔案數">B <b id="stB">0</b> <small id="stBs"></small></div>
+      <div class="pill" title="兩邊都有">✓ <b id="stBoth">0</b></div>
+      <div class="pill" title="同名但大小不同">≠ <b id="stDiff">0</b></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel A" data-id="missingInA">
+        <div class="phead">
+          <span class="badge B">B</span><span class="arrow">➜</span><span class="badge A">A</span>
+          <h3>A 缺少</h3>
+        </div>
+        <div class="toolbar">
+          <label><input type="checkbox" class="selAll"> 全選</label>
+          <input type="search" class="filter" placeholder="🔎 搜尋">
+        </div>
+        <div class="list"></div>
+        <div class="foot">
+          <span class="sel"></span>
+          <button class="toA go">B ➜ A 複製</button>
+        </div>
+      </div>
+      <div class="panel B" data-id="missingInB">
+        <div class="phead">
+          <span class="badge A">A</span><span class="arrow">➜</span><span class="badge B">B</span>
+          <h3>B 缺少</h3>
+        </div>
+        <div class="toolbar">
+          <label><input type="checkbox" class="selAll"> 全選</label>
+          <input type="search" class="filter" placeholder="🔎 搜尋">
+        </div>
+        <div class="list"></div>
+        <div class="foot">
+          <span class="sel"></span>
+          <button class="toB go">A ➜ B 複製</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="diff" id="diffBox">
+      <summary>≠ 同名不同大小 <small id="diffCount"></small></summary>
+      <div class="list" id="diffList"></div>
+    </details>
+  </section>
+
+  <section class="tips">
+    <div class="tip"><span class="ic">🛡</span><b>不刪・不蓋</b></div>
+    <div class="tip"><span class="ic">➡️</span><b>單向複製</b></div>
+    <div class="tip"><span class="ic">🔓</span><b>按「允許」</b></div>
+    <div class="tip"><span class="ic">💻</span><b>不上傳</b></div>
+  </section>
+</div>
+
+<div id="modal" class="backdrop" hidden>
+  <div class="modal">
+    <h3 id="mTitle"></h3>
+    <div class="body" id="mBody"></div>
+    <div class="actions" id="mActions"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ---------- State ----------
+const $ = (id) => document.getElementById(id);
+const roots = { A: null, B: null };
+const scans = { A: null, B: null };
+let result = null; // { missingInA: Item[], missingInB: Item[], diff: [] , both: number }
+const selection = { missingInA: new Set(), missingInB: new Set() };
+const filters = { missingInA: '', missingInB: '' };
+const expanded = { missingInA: 0, missingInB: 0 }; // extra rows shown beyond RENDER_LIMIT
+const RENDER_LIMIT = 500;
+let busy = false;
+let cancelRequested = false;
+let currentAbort = null;
+let wakeLock = null;
+
+// Prevent the computer from sleeping during a long copy (Screen Wake Lock API).
+async function acquireWakeLock() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (_) { /* not critical: e.g. battery saver */ }
+}
+function releaseWakeLock() {
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  // The lock is dropped when the tab is hidden; take it again when back.
+  if (busy && document.visibilityState === 'visible') acquireWakeLock();
+});
+
+const SYSTEM_NAMES = new Set(['.ds_store', 'thumbs.db', 'desktop.ini', '.localized', 'icon\r', '.spotlight-v100', '.trashes', '.fseventsd', '$recycle.bin', 'system volume information']);
+
+function isSystemName(name) {
+  const n = name.toLowerCase();
+  return SYSTEM_NAMES.has(n) || n.startsWith('._') || n.startsWith('~$') || n.endsWith('.crswap');
+}
+
+// ---------- Helpers ----------
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = bytes / 1024, i = 0;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+  return v.toFixed(v >= 100 ? 0 : 1) + ' ' + units[i];
+}
+const fmtNum = (n) => n.toLocaleString('zh-TW');
+const other = (side) => (side === 'A' ? 'B' : 'A');
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+
+function setStatus(msg, isErr = false) {
+  const s = $('status');
+  s.textContent = msg || '';
+  s.className = isErr ? 'err' : '';
+}
+
+function explainError(e) {
+  switch (e && e.name) {
+    case 'NotAllowedError': return '沒有存取權限（請在瀏覽器詢問時按允許）';
+    case 'NotFoundError': return '來源檔案已不存在（可能被移動或刪除）';
+    case 'QuotaExceededError': return '目的地磁碟空間不足';
+    case 'NoModificationAllowedError': return '檔案被其他程式鎖定中';
+    case 'AbortError': return cancelRequested ? '已取消' : '被瀏覽器安全檢查擋下（例如可執行檔）';
+    case 'TypeError': return '這個檔名在目的地不允許使用';
+    case 'InvalidModificationError': return '無法寫入這個位置';
+    case 'SecurityError': return '瀏覽器安全限制，無法存取';
+    default: return (e && e.message) || String(e);
+  }
+}
+
+// Path key used for matching between the two sides.
+function keyOf(path) {
+  let k = path.normalize('NFC');
+  if ($('optCase').checked) k = k.toLowerCase();
+  return k;
+}
+
+function compareMode() {
+  const r = document.querySelector('input[name=mode]:checked');
+  return r ? r.value : 'path';
+}
+
+// Key used to decide whether a file "exists" on the other side.
+function matchKey(item, mode) {
+  return mode === 'name' ? keyOf(item.path.slice(item.path.lastIndexOf('/') + 1)) : item.key;
+}
+
+// ---------- Folder picking ----------
+async function pick(side) {
+  if (busy) return;
+  try {
+    const handle = await window.showDirectoryPicker({ id: 'folder' + side, mode: 'read' });
+    roots[side] = handle;
+    scans[side] = null;
+    result = null;
+    $('results').hidden = true;
+    $('name' + side).textContent = handle.name;
+    $('name' + side).classList.remove('empty');
+    $('meta' + side).textContent = '✓';
+    $('card' + side).classList.add('picked');
+    $('pick' + side).textContent = '🔄 更換';
+    setStatus('');
+    refreshButtons();
+  } catch (e) {
+    if (e.name === 'AbortError') return; // user closed the dialog
+    setStatus('無法開啟資料夾：' + explainError(e), true);
+  }
+}
+
+// ---------- Scanning ----------
+// Walks a directory recursively and returns all files, all directories and empty directories.
+async function scanDir(root, side) {
+  const ignoreSys = $('optIgnore').checked;
+  const files = new Map();      // key -> item
+  const dirs = new Set();       // keys of every sub-directory
+  const emptyDirs = new Map();  // key -> item
+  const errors = [];
+  let count = 0, bytes = 0, lastPaint = 0;
+
+  const paint = () => {
+    const now = performance.now();
+    if (now - lastPaint > 120) {
+      lastPaint = now;
+      setStatus(`正在掃描 ${side}：已找到 ${fmtNum(count)} 個檔案（${fmtSize(bytes)}）…`);
+    }
+  };
+
+  async function walk(dir, prefix) {
+    let hasVisible = false;
+    const pending = [];
+    try {
+      for await (const [name, handle] of dir.entries()) {
+        if (ignoreSys && isSystemName(name)) continue;
+        hasVisible = true;
+        const path = prefix ? prefix + '/' + name : name;
+        if (handle.kind === 'file') {
+          pending.push(handle.getFile().then((f) => {
+            files.set(keyOf(path), { key: keyOf(path), path, kind: 'file', size: f.size, mtime: f.lastModified, handle });
+            count++; bytes += f.size; paint();
+          }).catch((e) => errors.push({ path, reason: explainError(e) })));
+          // Bound concurrency: camera folders can hold tens of thousands of files.
+          if (pending.length >= 64) { await Promise.all(pending); pending.length = 0; }
+        } else {
+          dirs.add(keyOf(path));
+          await walk(handle, path);
+        }
+      }
+    } catch (e) {
+      errors.push({ path: prefix || '(根目錄)', reason: explainError(e) });
+    }
+    await Promise.all(pending);
+    if (!hasVisible && prefix) {
+      emptyDirs.set(keyOf(prefix), { key: keyOf(prefix), path: prefix, kind: 'dir', size: 0, handle: dir });
+    }
+  }
+
+  await walk(root, '');
+  return { files, dirs, emptyDirs, errors, count, bytes };
+}
+
+// Items that exist in `src` but not in `dst`.
+function missingFrom(src, dst, mode) {
+  const out = [];
+  const dstKeys = new Set();
+  for (const item of dst.files.values()) dstKeys.add(matchKey(item, mode));
+  for (const item of src.files.values()) {
+    if (!dstKeys.has(matchKey(item, mode))) out.push(item);
+  }
+  // Empty folders only make sense when folder structure matters.
+  if (mode === 'path') {
+    for (const [k, item] of src.emptyDirs) {
+      if (!dst.dirs.has(k) && !dst.files.has(k)) out.push(item);
+    }
+  }
+  return out.sort((x, y) => x.path.localeCompare(y.path, 'zh-Hant'));
+}
+
+async function compare() {
+  if (busy || !roots.A || !roots.B) return;
+  busy = true;
+  refreshButtons();
+  try {
+    // Guard against picking the same folder twice or one folder inside the other.
+    if (await roots.A.isSameEntry(roots.B)) {
+      setStatus('⚠︎ A、B 是同一個資料夾', true);
+      return;
+    }
+    if (await roots.A.resolve(roots.B)) {
+      setStatus('⚠︎ B 在 A 裡面，請選兩個獨立的資料夾', true);
+      return;
+    }
+    if (await roots.B.resolve(roots.A)) {
+      setStatus('⚠︎ A 在 B 裡面，請選兩個獨立的資料夾', true);
+      return;
+    }
+
+    const t0 = performance.now();
+    scans.A = await scanDir(roots.A, 'A');
+    scans.B = await scanDir(roots.B, 'B');
+
+    const mode = compareMode();
+    const missingInB = missingFrom(scans.A, scans.B, mode);
+    const missingInA = missingFrom(scans.B, scans.A, mode);
+    const diff = [];
+    let both = 0;
+    const bByKey = new Map();
+    for (const b of scans.B.files.values()) {
+      const k = matchKey(b, mode);
+      if (!bByKey.has(k)) bByKey.set(k, b);
+    }
+    for (const a of scans.A.files.values()) {
+      const b = bByKey.get(matchKey(a, mode));
+      if (!b) continue;
+      both++;
+      if (a.size !== b.size) diff.push({ path: a.path, sizeA: a.size, sizeB: b.size });
+    }
+    diff.sort((x, y) => x.path.localeCompare(y.path, 'zh-Hant'));
+    result = { missingInA, missingInB, diff, both };
+
+    for (const id of ['missingInA', 'missingInB']) {
+      selection[id] = new Set(result[id].map((i) => i.key));
+      filters[id] = '';
+      expanded[id] = 0;
+    }
+    document.querySelectorAll('.panel .filter').forEach((i) => (i.value = ''));
+
+    for (const s of ['A', 'B']) {
+      $('meta' + s).textContent = `${fmtNum(scans[s].count)} 個檔案 · ${fmtSize(scans[s].bytes)}`;
+    }
+    const scanErrors = [...scans.A.errors.map((e) => ({ ...e, side: 'A' })), ...scans.B.errors.map((e) => ({ ...e, side: 'B' }))];
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    if (scanErrors.length) {
+      setStatus(`⚠︎ ${scanErrors.length} 個讀不到（例：${scanErrors[0].side}/${scanErrors[0].path}：${scanErrors[0].reason}）`, true);
+    } else {
+      setStatus(`✓ 完成（${secs} 秒）↓`);
+    }
+    renderAll();
+  } catch (e) {
+    setStatus('比對失敗：' + explainError(e), true);
+  } finally {
+    busy = false;
+    refreshButtons();
+  }
+}
+
+// ---------- Rendering ----------
+function renderAll() {
+  $('results').hidden = false;
+  $('stA').textContent = fmtNum(scans.A.count);
+  $('stAs').textContent = fmtSize(scans.A.bytes);
+  $('stB').textContent = fmtNum(scans.B.count);
+  $('stBs').textContent = fmtSize(scans.B.bytes);
+  $('stBoth').textContent = fmtNum(result.both);
+  $('stDiff').textContent = fmtNum(result.diff.length);
+  renderPanel('missingInA');
+  renderPanel('missingInB');
+  renderDiff();
+}
+
+function visibleItems(id) {
+  const q = filters[id].trim().toLowerCase();
+  const items = result[id];
+  return q ? items.filter((i) => i.path.toLowerCase().includes(q)) : items;
+}
+
+function renderPanel(id) {
+  const panel = document.querySelector(`.panel[data-id="${id}"]`);
+  const list = panel.querySelector('.list');
+  const items = visibleItems(id);
+  const frag = document.createDocumentFragment();
+
+  if (!result[id].length) {
+    frag.append(el('div', { class: 'empty-note' }, el('span', { class: 'big', text: '✨' }), '不缺'));
+  } else if (!items.length) {
+    frag.append(el('div', { class: 'empty-note', text: '🔎 無結果' }));
+  } else {
+    const limit = Math.min(items.length, RENDER_LIMIT + expanded[id]);
+    for (let i = 0; i < limit; i++) {
+      const it = items[i];
+      const slash = it.path.lastIndexOf('/');
+      const dirPart = slash >= 0 ? it.path.slice(0, slash + 1) : '';
+      const namePart = slash >= 0 ? it.path.slice(slash + 1) : it.path;
+      const cb = el('input', { type: 'checkbox', 'data-key': it.key });
+      cb.checked = selection[id].has(it.key);
+      frag.append(el('label', { class: 'row', title: it.path },
+        cb,
+        el('span', { class: 'p' }, el('span', { class: 'dir', text: dirPart }), namePart + (it.kind === 'dir' ? '/（空資料夾）' : '')),
+        el('span', { class: 'sz', text: it.kind === 'dir' ? '—' : fmtSize(it.size) })
+      ));
+    }
+    if (limit < items.length) {
+      frag.append(el('button', {
+        class: 'more',
+        text: `⌄ 再顯示 ${fmtNum(Math.min(1000, items.length - limit))} 項（剩 ${fmtNum(items.length - limit)}）`,
+        onclick: () => { expanded[id] += 1000; renderPanel(id); },
+      }));
+    }
+  }
+  list.replaceChildren(frag);
+  updatePanelFooter(id);
+}
+
+function updatePanelFooter(id) {
+  const panel = document.querySelector(`.panel[data-id="${id}"]`);
+  const sel = result[id].filter((i) => selection[id].has(i.key));
+  const bytes = sel.reduce((s, i) => s + i.size, 0);
+  panel.querySelector('.sel').textContent = `☑ ${fmtNum(sel.length)} / ${fmtNum(result[id].length)} · ${fmtSize(bytes)}`;
+  const vis = visibleItems(id);
+  const selAll = panel.querySelector('.selAll');
+  const nSel = vis.filter((i) => selection[id].has(i.key)).length;
+  selAll.checked = vis.length > 0 && nSel === vis.length;
+  selAll.indeterminate = nSel > 0 && nSel < vis.length;
+  selAll.disabled = vis.length === 0;
+  panel.querySelector('.go').disabled = busy || sel.length === 0;
+}
+
+function renderDiff() {
+  const list = $('diffList');
+  $('diffCount').textContent = `${fmtNum(result.diff.length)}（不會覆蓋）`;
+  const frag = document.createDocumentFragment();
+  if (!result.diff.length) {
+    frag.append(el('div', { class: 'empty-note', text: '—' }));
+  } else {
+    frag.append(el('div', { class: 'drow head' }, el('span', { text: '' }), el('span', { text: 'A' }), el('span', { text: 'B' })));
+    for (const d of result.diff.slice(0, 2000)) {
+      frag.append(el('div', { class: 'drow', title: d.path }, el('span', { class: 'p', text: d.path }), el('span', { text: fmtSize(d.sizeA) }), el('span', { text: fmtSize(d.sizeB) })));
+    }
+    if (result.diff.length > 2000) frag.append(el('div', { class: 'empty-note', text: `其餘 ${fmtNum(result.diff.length - 2000)} 項未顯示` }));
+  }
+  list.replaceChildren(frag);
+}
+
+function refreshButtons() {
+  const supported = 'showDirectoryPicker' in window;
+  $('pickA').disabled = busy || !supported;
+  $('pickB').disabled = busy || !supported;
+  $('compareBtn').disabled = busy || !roots.A || !roots.B;
+  $('compareBtn').textContent = result ? '🔄 再比對' : '🔍 比對';
+  $('optIgnore').disabled = busy;
+  $('optCase').disabled = busy;
+  document.querySelectorAll('input[name=mode]').forEach((r) => (r.disabled = busy));
+  if (result) { updatePanelFooter('missingInA'); updatePanelFooter('missingInB'); }
+}
+
+// ---------- Modal ----------
+function openModal(title, bodyNodes, actions) {
+  $('mTitle').textContent = title;
+  $('mBody').replaceChildren(...bodyNodes);
+  $('mActions').replaceChildren(...actions);
+  $('modal').hidden = false;
+}
+function closeModal() { $('modal').hidden = true; }
+
+// ---------- Copy ----------
+async function ensurePermission(handle, mode) {
+  if ((await handle.queryPermission({ mode })) === 'granted') return true;
+  return (await handle.requestPermission({ mode })) === 'granted';
+}
+
+async function entryExists(dir, name) {
+  try {
+    await dir.getFileHandle(name);
+    return true;
+  } catch (e) {
+    if (e.name === 'NotFoundError') return false;
+    if (e.name === 'TypeMismatchError') return true; // a folder with the same name exists
+    throw e;
+  }
+}
+
+// Streams one file into `dir/name`. Leaves nothing behind on failure.
+async function copyOneFile(srcHandle, dir, name, onBytes) {
+  const file = await srcHandle.getFile();
+  const dst = await dir.getFileHandle(name, { create: true });
+  try {
+    const writable = await dst.createWritable();
+    currentAbort = new AbortController();
+    const counter = new TransformStream({
+      transform(chunk, ctrl) { onBytes(chunk.byteLength); ctrl.enqueue(chunk); },
+    });
+    await file.stream().pipeThrough(counter).pipeTo(writable, { signal: currentAbort.signal });
+  } catch (e) {
+    // Remove the placeholder file created above so no empty/partial file remains.
+    try { await dir.removeEntry(name); } catch (_) { /* ignore */ }
+    throw e;
+  } finally {
+    currentAbort = null;
+  }
+}
+
+async function copyItems(items, srcRoot, dstRoot, onProgress) {
+  const report = { ok: [], skipped: [], failed: [] };
+  const dirCache = new Map([['', dstRoot]]);
+  const totalBytes = items.reduce((s, i) => s + i.size, 0);
+  let doneBytes = 0;
+
+  async function getDir(parts) {
+    let dir = dstRoot, path = '';
+    for (const p of parts) {
+      path = path ? path + '/' + p : p;
+      let next = dirCache.get(path);
+      if (!next) {
+        next = await dir.getDirectoryHandle(p, { create: true });
+        dirCache.set(path, next);
+      }
+      dir = next;
+    }
+    return dir;
+  }
+
+  for (let idx = 0; idx < items.length; idx++) {
+    const item = items[idx];
+    if (cancelRequested) { report.skipped.push({ path: item.path, reason: '已取消' }); continue; }
+    const base = doneBytes;
+    onProgress({ idx, total: items.length, doneBytes, totalBytes, path: item.path });
+    try {
+      const parts = item.path.split('/');
+      if (item.kind === 'dir') {
+        await getDir(parts);
+        report.ok.push(item);
+      } else {
+        const name = parts.pop();
+        const dir = await getDir(parts);
+        if (await entryExists(dir, name)) {
+          report.skipped.push({ path: item.path, reason: '目的地已有同名項目，未覆蓋' });
+        } else {
+          let written = 0;
+          await copyOneFile(item.handle, dir, name, (n) => {
+            written += n;
+            onProgress({ idx, total: items.length, doneBytes: base + written, totalBytes, path: item.path });
+          });
+          report.ok.push(item);
+        }
+      }
+    } catch (e) {
+      if (cancelRequested && e.name === 'AbortError') report.skipped.push({ path: item.path, reason: '已取消' });
+      else report.failed.push({ path: item.path, reason: explainError(e) });
+    }
+    doneBytes = base + item.size;
+  }
+  onProgress({ idx: items.length, total: items.length, doneBytes: totalBytes, totalBytes, path: '' });
+  return report;
+}
+
+function startCopy(id) {
+  if (busy || !result) return;
+  const from = id === 'missingInA' ? 'B' : 'A';
+  const to = other(from);
+  const items = result[id].filter((i) => selection[id].has(i.key));
+  if (!items.length) return;
+  const bytes = items.reduce((s, i) => s + i.size, 0);
+  // FAT32 cannot store files of 4 GiB or larger.
+  const huge = items.filter((i) => i.size >= 4 * 1024 ** 3);
+
+  openModal(`${from} ➜ ${to}`, [
+    el('div', { class: 'flow' },
+      el('span', { class: 'chip ' + from, text: `${from}：${roots[from].name}` }), '→',
+      el('span', { class: 'chip ' + to, text: `${to}：${roots[to].name}` })),
+    el('p', { class: 'big-num', text: `${fmtNum(items.length)} 個 · ${fmtSize(bytes)}` }),
+    el('p', { class: 'cur', text: '🔓 瀏覽器詢問時按「允許」' }),
+    ...(huge.length ? [el('p', { class: 'warn-note', text: `⚠︎ ${fmtNum(huge.length)} 個檔案 > 4 GB：FAT32 隨身碟存不下` })] : []),
+  ], [
+    el('button', { text: '取消', onclick: closeModal }),
+    el('button', { class: to === 'A' ? 'toA' : 'toB', text: '▶ 開始', onclick: () => runCopy(items, from, to) }),
+  ]);
+}
+
+async function runCopy(items, from, to) {
+  // Ask for permission first, while the click's user activation is still valid.
+  let granted = false;
+  try {
+    granted = await ensurePermission(roots[to], 'readwrite') && await ensurePermission(roots[from], 'read');
+  } catch (e) {
+    granted = false;
+  }
+  if (!granted) {
+    openModal('🔒 沒有權限', [el('p', { text: `請再試一次，並按「允許」` })],
+      [el('button', { text: '關閉', onclick: closeModal })]);
+    return;
+  }
+
+  busy = true;
+  cancelRequested = false;
+  refreshButtons();
+
+  const bar = el('div');
+  const pct = el('div', { class: 'cur' });
+  const cur = el('div', { class: 'cur' });
+  const cancelBtn = el('button', {
+    class: 'danger', text: '■ 停止',
+    onclick: () => { cancelRequested = true; cancelBtn.disabled = true; cancelBtn.textContent = '停止中…'; if (currentAbort) currentAbort.abort(); },
+  });
+  openModal(`${from} ➜ ${to} 複製中…`, [el('div', { class: 'bar' }, bar), pct, cur,
+    el('p', { class: 'cur', text: '🔌 別拔 USB · 別關分頁' })], [cancelBtn]);
+
+  const t0 = performance.now();
+  let raf = 0, latest = null;
+  const paint = () => {
+    raf = 0;
+    const p = latest;
+    const ratio = p.totalBytes ? p.doneBytes / p.totalBytes : (p.total ? p.idx / p.total : 1);
+    bar.style.width = (ratio * 100).toFixed(1) + '%';
+    const secs = (performance.now() - t0) / 1000;
+    const speed = secs > 0.5 ? ` · ${fmtSize(p.doneBytes / secs)}/秒` : '';
+    pct.textContent = `${Math.floor(ratio * 100)}% · ${fmtNum(Math.min(p.idx + 1, p.total))} / ${fmtNum(p.total)} · ${fmtSize(p.doneBytes)} / ${fmtSize(p.totalBytes)}${speed}`;
+    cur.textContent = p.path ? '📄 ' + p.path : '';
+  };
+  const onProgress = (p) => { latest = p; if (!raf) raf = requestAnimationFrame(paint); };
+
+  await acquireWakeLock();
+  let report;
+  try {
+    report = await copyItems(items, roots[from], roots[to], onProgress);
+  } finally {
+    busy = false;
+    releaseWakeLock();
+  }
+  showReport(report, from, to);
+}
+
+function showReport(report, from, to) {
+  const body = [
+    el('div', { class: 'rep' },
+      el('div', { class: 'ok' }, el('b', { text: fmtNum(report.ok.length) }), '✓ 成功'),
+      el('div', { class: 'sk' }, el('b', { text: fmtNum(report.skipped.length) }), '↷ 略過'),
+      el('div', { class: 'fl' }, el('b', { text: fmtNum(report.failed.length) }), '✕ 失敗')),
+  ];
+  const addList = (title, rows) => {
+    if (!rows.length) return;
+    body.push(el('div', { text: title }));
+    const box = el('div', { class: 'replist' });
+    for (const r of rows.slice(0, 1000)) box.append(el('div', {}, r.path, el('span', { class: 'why', text: ' — ' + r.reason })));
+    body.push(box);
+  };
+  addList('✕ 失敗', report.failed);
+  addList('↷ 略過', report.skipped);
+  openModal(`✓ ${from} ➜ ${to} 完成`, body, [
+    el('button', { class: 'primary', text: '好', onclick: () => { closeModal(); compare(); } }),
+  ]);
+}
+
+// ---------- Wiring ----------
+$('pickA').addEventListener('click', () => pick('A'));
+$('pickB').addEventListener('click', () => pick('B'));
+$('compareBtn').addEventListener('click', compare);
+for (const opt of ['optIgnore', 'optCase']) {
+  $(opt).addEventListener('change', () => { if (result) compare(); });
+}
+document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => { if (result) compare(); }));
+
+document.querySelectorAll('.panel').forEach((panel) => {
+  const id = panel.dataset.id;
+  panel.querySelector('.list').addEventListener('change', (ev) => {
+    const cb = ev.target;
+    if (!cb.matches('input[type=checkbox][data-key]')) return;
+    if (cb.checked) selection[id].add(cb.dataset.key); else selection[id].delete(cb.dataset.key);
+    updatePanelFooter(id);
+  });
+  panel.querySelector('.selAll').addEventListener('change', (ev) => {
+    for (const it of visibleItems(id)) {
+      if (ev.target.checked) selection[id].add(it.key); else selection[id].delete(it.key);
+    }
+    renderPanel(id);
+  });
+  panel.querySelector('.filter').addEventListener('input', (ev) => {
+    filters[id] = ev.target.value;
+    expanded[id] = 0;
+    renderPanel(id);
+  });
+  panel.querySelector('.go').addEventListener('click', () => startCopy(id));
+});
+
+window.addEventListener('beforeunload', (ev) => {
+  if (busy) { ev.preventDefault(); ev.returnValue = ''; }
+});
+
+// ---------- Environment check ----------
+if (!('showDirectoryPicker' in window)) {
+  $('unsupported').hidden = false;
+} else if (window.self !== window.top) {
+  const b = $('unsupported');
+  b.className = 'banner warn';
+  b.textContent = '⚠︎ 請直接開啟網址（不要嵌在其他頁面）';
+  b.hidden = false;
+}
+refreshButtons();
+</script>
+</body>
+</html>
